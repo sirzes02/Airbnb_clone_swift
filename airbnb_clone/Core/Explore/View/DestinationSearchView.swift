@@ -15,7 +15,7 @@ enum DestinationSearchOptions {
 
 struct DestinationSearchView: View {
     @Binding var show: Bool
-    @State private var destination = ""
+    @ObservedObject var viewModel: ExploreViewModel
     @State private var selectedOption: DestinationSearchOptions = .location
     @State private var startDate = Date()
     @State private var endDate = Date()
@@ -33,8 +33,12 @@ struct DestinationSearchView: View {
                         Image(systemName: "magnifyingglass")
                             .imageScale(.small)
                         
-                        TextField("Search Destination", text: $destination)
+                        TextField("Search Destination", text: $viewModel.searchLocation)
                             .font(.subheadline)
+                            .onSubmit {
+                                viewModel.updateListingForLocation()
+                                show.toggle()
+                            }
                     }
                     .frame(height: 44)
                     .padding(.horizontal)
@@ -118,17 +122,21 @@ struct DestinationSearchView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button {
-                    withAnimation(.snappy) { show.toggle() }
+                    withAnimation(.snappy) {
+                        viewModel.updateListingForLocation()
+                        show.toggle()
+                    }
                 } label: {
                     Image(systemName: "xmark")
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Clear") {
-                    destination = ""
+                    viewModel.searchLocation = ""
                     startDate = Date()
                     endDate = Date()
                     numGuests = 0
+                    viewModel.updateListingForLocation()
                 }
             }
         }
@@ -136,7 +144,7 @@ struct DestinationSearchView: View {
 }
 
 #Preview {
-    DestinationSearchView(show: .constant(false))
+    DestinationSearchView(show: .constant(false), viewModel: ExploreViewModel(service: ExploreService()))
 }
 
 struct CollapsibleDestinationViewModifier: ViewModifier {

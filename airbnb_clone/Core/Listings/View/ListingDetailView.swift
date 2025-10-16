@@ -119,7 +119,7 @@ struct ListingDetailView: View {
                             VStack {
                                 Image(systemName: "bed.double")
                                 
-                                Text("Bedroom \(bedroom)")
+                                Text("Bedroom \(bedroom + 1)")
                             }
                             .frame(width: 132, height: 100)
                             .overlay {
